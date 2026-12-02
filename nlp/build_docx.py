@@ -157,5 +157,62 @@ P(f"The model works as intended in-sample: increasing the target return from {pc
   "having the lowest volatility. Mean returns are estimated very noisily, which is why the optimizer concentrates in a few "
   "stocks; this is a known weakness of mean-variance optimization. Unlike the MLP, the model needs no hyperparameter tuning, "
   "and the solution is a certified global optimum.", indent=True)
+# Load the runtime benchmark produced by benchmark_runtime.py
+rt = json.load(open(H / "results/runtime.json"))
+ms = rt["median_ms"]
+n_zero = rt["n"] - rt["support_size"]
+
+# Write the Algorithm Analysis section, proving why the KKT active-set method returns the global minimizer
+doc.add_paragraph("Algorithm Analysis", style="Heading 1")
+P("The KKT active-set method is justified by the theory in Chapters 20–22 of Chong and Zak in four steps:")
+bullet("A solution exists: the feasible set is closed and bounded (part of the simplex) and nonempty because R is below "
+       "the largest stock return, and the objective is continuous, so a minimizer w* exists.")
+bullet("KKT is necessary at w*: Theorem 21.1 requires w* to be a regular point (Definition 21.2). At w* the active "
+       f"constraints are 1ᵀw = 1, mᵀw = R and wᵢ = 0 for the {n_zero} stocks not held, which gives {rt['n_active_constraints']} "
+       "constraint gradients in R¹⁰. These are linearly independent (checked numerically: full rank), so w* is regular "
+       "and KKT multipliers λ, ν ≥ 0, η ≥ 0 exist. Therefore exactly one guess of the active set (the true one) "
+       "is guaranteed to stop.")
+bullet("Each guess is a Section 20.6 problem: once the held stocks S are fixed, the problem becomes minimizing "
+       "½ w_SᵀQ_SS w_S subject to linear equality constraints. Because Q_SS is positive definite and the constraint "
+       "matrix has full rank, Section 20.6 shows it has the unique Lagrange solution "
+       "w = Q⁻¹Aᵀ(AQ⁻¹Aᵀ)⁻¹b (Theorem 20.3), which the code computes as one linear solve.")
+bullet("KKT is sufficient: Q is positive definite (smallest eigenvalue %.4f), so the objective is convex by "
+       "Proposition 22.1 and strictly convex, and the constraints are linear, so the feasible set is convex. By Theorem 22.9 "
+       "any accepted guess is a global minimizer, by Theorem 22.6 there are no other local minima, and strict "
+       "convexity makes w* unique. The method therefore cannot stop at a wrong answer." % rt["min_eig_Q"])
+P("Complexity: each of the n stocks is either held or not, and the return constraint is either active or not, "
+  "so the worst case is 2(2ⁿ − 1) guesses, each costing one linear solve of size at most n + 2, i.e. O(2ⁿ n³). "
+  f"The search checks small supports first and stops at the first valid guess, so for our problem it checked "
+  f"{rt['guesses_checked']} of the {rt['worst_case_guesses']} possible guesses (the solution holds {rt['support_size']} stocks).", indent=True)
+
+# Add the runtime table for the 10-stock problem, comparing every solver
+P(f"Runtime was measured with benchmark_runtime.py on an {rt['machine']['cpu']} (Python {rt['machine']['python']}), "
+  f"taking the median of {rt['repeats']} runs:")
+rows = [["Method", "Median time", "Result"]]
+rows.append(["Lagrange (equality only)", f"{ms['Lagrange (equality only)']:.3f} ms", "Allows shorting, not feasible"])
+rows.append(["KKT active-set (ours)", f"{ms['KKT active-set (hand-written)']:.2f} ms", "Exact global minimizer"])
+rows.append(["cvxpy (Clarabel)", f"{ms['cvxpy / Clarabel']:.2f} ms", f"Matches ours to {v['max|w_hand - w_cvxpy|']:.0e}"])
+rows.append(["scipy SLSQP", f"{ms['scipy SLSQP']:.2f} ms", f"Matches ours to {v['max|w_hand - w_slsqp|']:.0e}"])
+table(rows, [2.0, 1.3, 3.2])
+P(f"The measured time agrees with the operation count: {rt['guesses_checked']} guesses × {rt['ms_per_guess']:.4f} ms per "
+  f"linear solve ≈ {rt['guesses_checked']*rt['ms_per_guess']:.1f} ms, close to the measured "
+  f"{ms['KKT active-set (hand-written)']:.1f} ms. The whole run_all.py script (all portfolios, a 70-point efficient frontier, "
+  f"the maximum-Sharpe search, the backtest and all figures) runs in {rt['pipeline_seconds']:.1f} seconds.", indent=True)
+
+# Add the scaling table and figure, showing the exponential growth predicted by the complexity analysis
+P("To check the complexity, the same problem was solved with more stocks (same data, same selection rule):")
+rows = [["Stocks n", "Guesses checked", "Worst case", "Stocks held", "KKT time", "cvxpy time"]]
+for s in rt["scaling"]:
+    rows.append([str(s["n"]), f"{s['guesses']:,}", f"{s['worst_case_guesses']:,}", str(s["support"]),
+                 f"{s['kkt_ms']:.1f} ms", f"{s['cvxpy_ms']:.1f} ms"])
+table(rows, [0.9, 1.3, 1.1, 1.1, 1.0, 1.1])
+fig("fig5_runtime_scaling.png", 5.0, "Figure 3. Median solve time against the number of stocks (log scale)")
+P(f"The runtime grows by about {rt['growth_factor_per_stock']:.1f}× per added stock, matching the 2ⁿ term in the analysis. "
+  "It is not perfectly smooth because the search stops as soon as it reaches the true support, so a portfolio that "
+  "holds more stocks takes longer (for example n = 14 holds 9 stocks and is slower than n = 16, which holds 7). "
+  "For our 10 stocks the method takes a few milliseconds, which is slower than cvxpy (about 4×) and SLSQP but gives an "
+  "exact answer with a proof of optimality. The cvxpy interior-point solver stays at about 1.5 ms because its cost "
+  "grows polynomially, so for hundreds of stocks an interior-point or iterative method should be used instead.", indent=True)
+
 # Save the document
 doc.save(H / "NLP_report_addon.docx")

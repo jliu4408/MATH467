@@ -48,6 +48,8 @@ subject to  1' w = 1                    (all capital is invested)
 
 Enumerating supports is only practical for a small number of stocks (2^n guesses); for hundreds of stocks one would use an iterative method instead (e.g. projected gradient, Ch. 23, outside the assigned chapters).
 
+**Runtime** (`benchmark_runtime.py` -> `results/runtime.json`, `figures/fig5_runtime_scaling.png`): on the 10-stock problem the KKT method checks 384 of the 2,046 possible guesses and takes ~5.8 ms (median of 20 runs), vs ~1.5 ms for cvxpy and ~0.5 ms for SLSQP. Worst case is O(2^n n^3); measured runtime grows ~1.9x per added stock (n = 4 to 16).
+
 **Reference solvers** (`refsolvers.py`, validation only): cvxpy with Clarabel and `scipy.optimize` SLSQP.
 
 ## 4. Data (same as the MLP part)
@@ -63,6 +65,7 @@ cd nlp
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python run_all.py          # solves, validates, writes figures/ and results/ (~2 s)
+python benchmark_runtime.py  # timing + scaling study (~1 min)
 python build_docx.py       # rebuilds NLP_report_addon.docx from results/
 ```
 Change `STOCK_SEED`, `N_STOCKS`, `TARGET_FRACTION` at the top of `run_all.py` to try other stock selections / targets. Files: `data.py` (loading), `solvers.py` (hand-written methods), `refsolvers.py` (cvxpy/SLSQP), `run_all.py` (everything), `results/` (CSV + `results.json`).
