@@ -304,7 +304,7 @@ fig.suptitle(
     f"Hidden layers: {HIDDEN_SIZE_1}, {HIDDEN_SIZE_2} | "
     f"LR: {LEARNING_RATE} | Epochs: {EPOCHS}\n"
     f"Lookback: {LOOKBACK} | Risk aversion: {RISK_AVERSION} | "
-    f"Seed: {SEED}"
+    f"Stock seed: {STOCK_SEED} | Model seed: {MODEL_SEED}"
 )
 
 fig.tight_layout()
