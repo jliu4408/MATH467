@@ -1,0 +1,822 @@
+
+============================================================
+Run: 2026-12-02T02:36:00-08:00
+Stocks: ED, HUM, SLG, AES, VZ, IVZ, BMY, PNR, VRSN, CVX
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 1.0
+Stock seed: 1
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                          28.307                 2.714
+mean_variance                 32.319                 2.692
+equal_weight                  -0.174                 2.289
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+ED     0.010000       0.010000
+HUM    0.000000       0.000000
+SLG    0.010000       0.010000
+AES    0.080000       0.500000
+VZ     0.010000       0.010000
+IVZ    0.010000       0.010000
+BMY    0.010000       0.010000
+PNR    0.010000       0.010000
+VRSN  21.740000       3.160000
+CVX   78.139999      96.309998
+
+
+============================================================
+Run: 2026-12-02T02:36:08-08:00
+Stocks: MDLZ, DTE, GOOG, AWK, SNA, SEE, DD, APTV, HOLX, ETFC
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 1.0
+Stock seed: 2
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                           4.417                 3.148
+mean_variance                 53.251                 3.196
+equal_weight                   9.845                 2.316
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+MDLZ   0.000000       0.000000
+DTE    0.000000       0.000000
+GOOG   0.040000       0.010000
+AWK    0.000000       0.000000
+SNA    0.000000       0.000000
+SEE    0.000000       0.000000
+DD     0.000000       0.000000
+APTV   0.000000       0.000000
+HOLX   0.000000       0.000000
+ETFC  99.959999      99.989998
+
+
+============================================================
+Run: 2026-12-02T02:36:17-08:00
+Stocks: YUM, LYV, TFC, CDW, ROST, AON, AIG, CE, ARE, CRM
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 1.0
+Stock seed: 3
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                          18.992                 2.989
+mean_variance                -21.224                 2.592
+equal_weight                  -3.359                 2.542
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+YUM    0.000000            0.0
+LYV   23.360001            0.0
+TFC    0.000000            0.0
+CDW    0.000000            0.0
+ROST   0.000000            0.0
+AON    0.000000            0.0
+AIG    0.000000            0.0
+CE     0.020000            0.0
+ARE    0.000000            0.0
+CRM   76.599998          100.0
+
+
+============================================================
+Run: 2026-12-02T02:36:25-08:00
+Stocks: VFC, VMC, WMB, MHK, PAYX, HPQ, ANSS, WMT, J, TGT
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 1.0
+Stock seed: 4
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                          22.601                 2.305
+mean_variance                 20.129                 2.273
+equal_weight                  16.057                 2.199
+
+Allocations after the final dataset date (%):
+       mean  mean_variance
+VFC    8.78           9.13
+VMC   11.40          11.25
+WMB   11.51          10.94
+MHK    8.20           8.23
+PAYX   9.64           9.96
+HPQ   10.88          10.87
+ANSS  10.49          10.55
+WMT    7.95           8.00
+J     10.96          10.92
+TGT   10.20          10.16
+
+
+============================================================
+Run: 2026-12-02T02:36:34-08:00
+Stocks: ROL, MOS, WYNN, DOV, JKHY, NEM, ALK, HUM, RSG, ADI
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 1.0
+Stock seed: 5
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                           3.860                 3.804
+mean_variance                 79.988                 3.515
+equal_weight                  13.703                 2.321
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+ROL    0.030000       2.070000
+MOS    0.020000       0.010000
+WYNN   0.040000       0.000000
+DOV    0.020000       0.010000
+JKHY   0.030000       0.010000
+NEM    0.130000       6.630000
+ALK    0.030000       0.010000
+HUM   32.049999      88.120003
+RSG    0.020000       0.010000
+ADI   67.639999       3.130000
+
+
+============================================================
+Run: 2026-12-02T02:36:42-08:00
+Stocks: ED, HUM, SLG, AES, VZ, IVZ, BMY, PNR, VRSN, CVX
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 5.0
+Stock seed: 1
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                          28.307                 2.714
+mean_variance                 33.246                 2.648
+equal_weight                  -0.174                 2.289
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+ED     0.010000           0.05
+HUM    0.000000           0.03
+SLG    0.010000           0.05
+AES    0.080000           0.59
+VZ     0.010000           0.05
+IVZ    0.010000           0.06
+BMY    0.010000           0.05
+PNR    0.010000           0.05
+VRSN  21.740000          81.00
+CVX   78.139999          18.07
+
+
+============================================================
+Run: 2026-12-02T02:36:51-08:00
+Stocks: MDLZ, DTE, GOOG, AWK, SNA, SEE, DD, APTV, HOLX, ETFC
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 5.0
+Stock seed: 2
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                           4.417                 3.148
+mean_variance                 32.286                 3.264
+equal_weight                   9.845                 2.316
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+MDLZ   0.000000            0.0
+DTE    0.000000            0.0
+GOOG   0.040000            0.0
+AWK    0.000000            0.0
+SNA    0.000000            0.0
+SEE    0.000000            0.0
+DD     0.000000            0.0
+APTV   0.000000            0.0
+HOLX   0.000000            0.0
+ETFC  99.959999          100.0
+
+
+============================================================
+Run: 2026-12-02T02:36:59-08:00
+Stocks: YUM, LYV, TFC, CDW, ROST, AON, AIG, CE, ARE, CRM
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 5.0
+Stock seed: 3
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                          18.992                 2.989
+mean_variance                  3.404                 2.438
+equal_weight                  -3.359                 2.542
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+YUM    0.000000           7.73
+LYV   23.360001           7.40
+TFC    0.000000           7.03
+CDW    0.000000           8.81
+ROST   0.000000          11.85
+AON    0.000000           4.82
+AIG    0.000000           3.13
+CE     0.020000           6.22
+ARE    0.000000           5.68
+CRM   76.599998          37.32
+
+
+============================================================
+Run: 2026-12-02T02:37:08-08:00
+Stocks: VFC, VMC, WMB, MHK, PAYX, HPQ, ANSS, WMT, J, TGT
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 5.0
+Stock seed: 4
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                          22.601                 2.305
+mean_variance                 49.228                 2.973
+equal_weight                  16.057                 2.199
+
+Allocations after the final dataset date (%):
+       mean  mean_variance
+VFC    8.78       0.040000
+VMC   11.40       0.020000
+WMB   11.51      10.310000
+MHK    8.20       0.040000
+PAYX   9.64       0.030000
+HPQ   10.88       0.040000
+ANSS  10.49       0.010000
+WMT    7.95       0.040000
+J     10.96       0.040000
+TGT   10.20      89.449997
+
+
+============================================================
+Run: 2026-12-02T02:37:16-08:00
+Stocks: ROL, MOS, WYNN, DOV, JKHY, NEM, ALK, HUM, RSG, ADI
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 5.0
+Stock seed: 5
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                           3.860                 3.804
+mean_variance                 35.943                 3.267
+equal_weight                  13.703                 2.321
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+ROL    0.030000      28.700001
+MOS    0.020000       0.580000
+WYNN   0.040000       0.170000
+DOV    0.020000       0.320000
+JKHY   0.030000       0.740000
+NEM    0.130000       8.530000
+ALK    0.030000       0.850000
+HUM   32.049999      43.900002
+RSG    0.020000       1.920000
+ADI   67.639999      14.290000
+
+
+============================================================
+Run: 2026-12-02T02:37:25-08:00
+Stocks: ED, HUM, SLG, AES, VZ, IVZ, BMY, PNR, VRSN, CVX
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 10.0
+Stock seed: 1
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                          28.307                 2.714
+mean_variance                 22.855                 2.120
+equal_weight                  -0.174                 2.289
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+ED     0.010000      17.559999
+HUM    0.000000      24.950001
+SLG    0.010000       3.460000
+AES    0.080000       2.770000
+VZ     0.010000       7.620000
+IVZ    0.010000       2.110000
+BMY    0.010000       3.430000
+PNR    0.010000       2.700000
+VRSN  21.740000      31.570000
+CVX   78.139999       3.830000
+
+
+============================================================
+Run: 2026-12-02T02:37:33-08:00
+Stocks: MDLZ, DTE, GOOG, AWK, SNA, SEE, DD, APTV, HOLX, ETFC
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 10.0
+Stock seed: 2
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                           4.417                 3.148
+mean_variance                  8.318                 2.495
+equal_weight                   9.845                 2.316
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+MDLZ   0.000000       3.740000
+DTE    0.000000      22.250000
+GOOG   0.040000      20.889999
+AWK    0.000000      27.309999
+SNA    0.000000       3.790000
+SEE    0.000000       3.300000
+DD     0.000000       3.780000
+APTV   0.000000       3.670000
+HOLX   0.000000       3.890000
+ETFC  99.959999       7.380000
+
+
+============================================================
+Run: 2026-12-02T02:37:42-08:00
+Stocks: YUM, LYV, TFC, CDW, ROST, AON, AIG, CE, ARE, CRM
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 10.0
+Stock seed: 3
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                          18.992                 2.989
+mean_variance                 -2.429                 2.508
+equal_weight                  -3.359                 2.542
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+YUM    0.000000           9.41
+LYV   23.360001           9.53
+TFC    0.000000          10.42
+CDW    0.000000          10.28
+ROST   0.000000          12.27
+AON    0.000000          12.23
+AIG    0.000000           8.87
+CE     0.020000           9.23
+ARE    0.000000           9.45
+CRM   76.599998           8.31
+
+
+============================================================
+Run: 2026-12-02T02:37:50-08:00
+Stocks: VFC, VMC, WMB, MHK, PAYX, HPQ, ANSS, WMT, J, TGT
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 10.0
+Stock seed: 4
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                          22.601                 2.305
+mean_variance                 89.830                 2.415
+equal_weight                  16.057                 2.199
+
+Allocations after the final dataset date (%):
+       mean  mean_variance
+VFC    8.78           8.40
+VMC   11.40           9.31
+WMB   11.51           7.10
+MHK    8.20           3.87
+PAYX   9.64          11.01
+HPQ   10.88           3.10
+ANSS  10.49          12.81
+WMT    7.95          12.53
+J     10.96           4.38
+TGT   10.20          27.48
+
+
+============================================================
+Run: 2026-12-02T02:37:59-08:00
+Stocks: ROL, MOS, WYNN, DOV, JKHY, NEM, ALK, HUM, RSG, ADI
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 10.0
+Stock seed: 5
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                           3.860                 3.804
+mean_variance                  4.005                 2.615
+equal_weight                  13.703                 2.321
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+ROL    0.030000      48.599998
+MOS    0.020000       0.290000
+WYNN   0.040000       9.300000
+DOV    0.020000       0.460000
+JKHY   0.030000       6.460000
+NEM    0.130000       1.440000
+ALK    0.030000       0.590000
+HUM   32.049999       4.190000
+RSG    0.020000      20.889999
+ADI   67.639999       7.770000
+
+
+============================================================
+Run: 2026-12-02T02:38:07-08:00
+Stocks: ED, HUM, SLG, AES, VZ, IVZ, BMY, PNR, VRSN, CVX
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 50.0
+Stock seed: 1
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                          28.307                 2.714
+mean_variance                 -1.713                 2.231
+equal_weight                  -0.174                 2.289
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+ED     0.010000      71.720001
+HUM    0.000000       7.040000
+SLG    0.010000       1.020000
+AES    0.080000       0.780000
+VZ     0.010000       4.970000
+IVZ    0.010000       0.380000
+BMY    0.010000       2.250000
+PNR    0.010000       0.720000
+VRSN  21.740000      10.260000
+CVX   78.139999       0.870000
+
+
+============================================================
+Run: 2026-12-02T02:38:16-08:00
+Stocks: MDLZ, DTE, GOOG, AWK, SNA, SEE, DD, APTV, HOLX, ETFC
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 50.0
+Stock seed: 2
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                           4.417                 3.148
+mean_variance                 12.775                 2.383
+equal_weight                   9.845                 2.316
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+MDLZ   0.000000       7.300000
+DTE    0.000000      29.860001
+GOOG   0.040000       7.850000
+AWK    0.000000      22.389999
+SNA    0.000000       6.570000
+SEE    0.000000       5.090000
+DD     0.000000       6.260000
+APTV   0.000000       3.580000
+HOLX   0.000000       6.350000
+ETFC  99.959999       4.750000
+
+
+============================================================
+Run: 2026-12-02T02:38:25-08:00
+Stocks: YUM, LYV, TFC, CDW, ROST, AON, AIG, CE, ARE, CRM
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 50.0
+Stock seed: 3
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                          18.992                 2.989
+mean_variance                 -1.282                 2.212
+equal_weight                  -3.359                 2.542
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+YUM    0.000000           8.95
+LYV   23.360001           7.66
+TFC    0.000000           3.87
+CDW    0.000000          13.73
+ROST   0.000000           8.39
+AON    0.000000          24.90
+AIG    0.000000           4.83
+CE     0.020000           3.16
+ARE    0.000000          21.40
+CRM   76.599998           3.11
+
+
+============================================================
+Run: 2026-12-02T02:38:33-08:00
+Stocks: VFC, VMC, WMB, MHK, PAYX, HPQ, ANSS, WMT, J, TGT
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 50.0
+Stock seed: 4
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                          22.601                 2.305
+mean_variance                 35.731                 1.818
+equal_weight                  16.057                 2.199
+
+Allocations after the final dataset date (%):
+       mean  mean_variance
+VFC    8.78       9.370000
+VMC   11.40       4.260000
+WMB   11.51       2.770000
+MHK    8.20       5.080000
+PAYX   9.64      18.139999
+HPQ   10.88       2.750000
+ANSS  10.49      13.350000
+WMT    7.95      28.040001
+J     10.96       3.780000
+TGT   10.20      12.460000
+
+
+============================================================
+Run: 2026-12-02T02:38:41-08:00
+Stocks: ROL, MOS, WYNN, DOV, JKHY, NEM, ALK, HUM, RSG, ADI
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 50.0
+Stock seed: 5
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                           3.860                 3.804
+mean_variance                  7.847                 1.951
+equal_weight                  13.703                 2.321
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+ROL    0.030000      11.030000
+MOS    0.020000       0.430000
+WYNN   0.040000       0.360000
+DOV    0.020000       0.720000
+JKHY   0.030000      16.700001
+NEM    0.130000       5.450000
+ALK    0.030000       0.740000
+HUM   32.049999      16.799999
+RSG    0.020000      47.110001
+ADI   67.639999       0.660000
+
+
+============================================================
+Run: 2026-12-02T02:38:50-08:00
+Stocks: ED, HUM, SLG, AES, VZ, IVZ, BMY, PNR, VRSN, CVX
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 100.0
+Stock seed: 1
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                          28.307                 2.714
+mean_variance                 -3.713                 2.251
+equal_weight                  -0.174                 2.289
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+ED     0.010000      73.400002
+HUM    0.000000       6.790000
+SLG    0.010000       1.130000
+AES    0.080000       0.980000
+VZ     0.010000       4.610000
+IVZ    0.010000       0.400000
+BMY    0.010000       2.990000
+PNR    0.010000       0.740000
+VRSN  21.740000       8.090000
+CVX   78.139999       0.860000
+
+
+============================================================
+Run: 2026-12-02T02:38:59-08:00
+Stocks: MDLZ, DTE, GOOG, AWK, SNA, SEE, DD, APTV, HOLX, ETFC
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 100.0
+Stock seed: 2
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                           4.417                 3.148
+mean_variance                  9.214                 2.442
+equal_weight                   9.845                 2.316
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+MDLZ   0.000000       7.020000
+DTE    0.000000      36.910000
+GOOG   0.040000       6.380000
+AWK    0.000000      23.299999
+SNA    0.000000       5.580000
+SEE    0.000000       3.610000
+DD     0.000000       4.870000
+APTV   0.000000       2.810000
+HOLX   0.000000       6.110000
+ETFC  99.959999       3.410000
+
+
+============================================================
+Run: 2026-12-02T02:39:07-08:00
+Stocks: YUM, LYV, TFC, CDW, ROST, AON, AIG, CE, ARE, CRM
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 100.0
+Stock seed: 3
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                          18.992                 2.989
+mean_variance                  0.786                 2.226
+equal_weight                  -3.359                 2.542
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+YUM    0.000000      10.640000
+LYV   23.360001       6.840000
+TFC    0.000000       3.390000
+CDW    0.000000      14.760000
+ROST   0.000000       6.660000
+AON    0.000000      27.530001
+AIG    0.000000       4.360000
+CE     0.020000       2.630000
+ARE    0.000000      21.250000
+CRM   76.599998       1.950000
+
+
+============================================================
+Run: 2026-12-02T02:39:16-08:00
+Stocks: VFC, VMC, WMB, MHK, PAYX, HPQ, ANSS, WMT, J, TGT
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 100.0
+Stock seed: 4
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                          22.601                 2.305
+mean_variance                 26.428                 1.813
+equal_weight                  16.057                 2.199
+
+Allocations after the final dataset date (%):
+       mean  mean_variance
+VFC    8.78       9.160000
+VMC   11.40       4.190000
+WMB   11.51       2.900000
+MHK    8.20       6.880000
+PAYX   9.64      20.969999
+HPQ   10.88       2.840000
+ANSS  10.49      15.430000
+WMT    7.95      22.340000
+J     10.96       3.790000
+TGT   10.20      11.520000
+
+
+============================================================
+Run: 2026-12-02T02:39:25-08:00
+Stocks: ROL, MOS, WYNN, DOV, JKHY, NEM, ALK, HUM, RSG, ADI
+Lookback: 10
+Hidden layers: 64, 32
+Learning rate: 0.005
+Epochs: 300
+Risk aversion: 100.0
+Stock seed: 5
+Model seed: 50
+Weight decay: 0.0001
+
+Test results:
+               Cumulative return (%)  Daily volatility (%)
+mean                           3.860                 3.804
+mean_variance                 17.114                 1.892
+equal_weight                  13.703                 2.321
+
+Allocations after the final dataset date (%):
+           mean  mean_variance
+ROL    0.030000      11.190000
+MOS    0.020000       0.260000
+WYNN   0.040000       0.170000
+DOV    0.020000       0.500000
+JKHY   0.030000      18.010000
+NEM    0.130000       5.900000
+ALK    0.030000       0.660000
+HUM   32.049999      11.480000
+RSG    0.020000      51.290001
+ADI   67.639999       0.530000
+
+
+======================================================================
+Experiment variable: risk-aversion
+Values: [1, 5, 10, 50, 100]
+Stock seeds included: [1, 2, 3, 4, 5]
+Fixed settings: {'n-stocks': 10, 'lookback': 10, 'epochs': 300, 'hidden-size-1': 64, 'hidden-size-2': 32, 'learning-rate': 0.005, 'weight-decay': 0.0001, 'model-seed': 50, 'save-results': True, 'results-file': 'ra_experiments.txt', 'graph-dir': 'graphs/ra_experiments'}
+Returns and volatility are percentages.
+Standard deviation measures variation across stock groups.
+
+                             runs  validation_return_mean  validation_return_std  validation_volatility_mean  test_return_mean  test_return_std  test_volatility_mean
+risk-aversion loss_type                                                                                                                                              
+1             mean              5                 44.5154                33.0648                      1.5006           15.6355          11.0098                2.9918
+              mean_variance     5                 50.0313                31.0173                      1.4706           32.8926          37.8295                2.8536
+5             mean              5                 44.5154                33.0648                      1.5006           15.6355          11.0098                2.9918
+              mean_variance     5                 41.4757                21.0344                      1.3751           30.8215          16.7687                2.9182
+10            mean              5                 44.5154                33.0648                      1.5006           15.6355          11.0098                2.9918
+              mean_variance     5                 22.2996                 7.2462                      0.9777           24.5158          37.6758                2.4304
+50            mean              5                 44.5154                33.0648                      1.5006           15.6355          11.0098                2.9918
+              mean_variance     5                 17.8604                 5.0467                      0.8323           10.6714          15.3022                2.1190
+100           mean              5                 44.5154                33.0648                      1.5006           15.6355          11.0098                2.9918
+              mean_variance     5                 16.6258                 4.8448                      0.8273            9.9659          12.1864                2.1249
+

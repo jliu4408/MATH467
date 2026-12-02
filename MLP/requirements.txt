@@ -1,0 +1,5 @@
+numpy
+pandas
+matplotlib
+torch
+pob_python @ git+https://github.com/dppalomar/pob.git#subdirectory=python
