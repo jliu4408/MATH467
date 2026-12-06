@@ -3,112 +3,106 @@
 # Name: Zeqin (Kevin) Wang
 # Email: kwang846@usc.edu
 
-"""Hand-written solvers for the long-only Markowitz problem
+"""Hand-written KKT solver for the portfolio problem, in the notation of Chong & Zak (Ch. 20-22)
 
-    (P)  minimize   (1/2) w' Q w
-         subject to 1' w = 1,   m' w >= R,   w >= 0
+    minimize    f(x) = -m'x                     (maximize the expected return m'x)
+    subject to  h(x) = 1'x - 1 = 0              (all money invested)
+                g_1(x) = x'Qx - sigma^2 <= 0    (risk cap)
+                g_{i+1}(x) = -x_i <= 0          (no shorting, i = 1, ..., n)
 
-Q = annualised covariance matrix, m = annualised mean returns, R = target return.
-Notation follows Chong & Zak, An Introduction to Optimization (5th ed.):
-Lagrange condition (Thm 20.3), KKT (Thm 21.1), convex sufficiency (Thm 22.9).
+x = portfolio weights, m = expected yearly returns, Q = yearly covariance matrix, sigma = risk cap.
+lam is the Lagrange multiplier of h, and mu = (mu_1, ..., mu_{n+1}) are the KKT multipliers of g.
+
+KKT conditions (Thm 21.1):
+    1. mu >= 0
+    2. Df(x) + lam Dh(x) + mu' Dg(x) = 0',  i.e.  -m + lam*1 + 2*mu_1*Qx - (mu_2, ..., mu_{n+1}) = 0
+    3. mu' g(x) = 0
+Because the problem is convex, any x satisfying these is a global minimizer (Thm 22.9).
+
+In the code, mu[0] is mu_1 (risk cap) and mu[1:] are mu_2, ..., mu_{n+1} (one per stock).
 """
 from itertools import combinations
 
-# Import numpy for the linear algebra
 import numpy as np
 
 
-def lagrange_equality(Q, m, R):
-    """Method 1: min 1/2 w'Qw s.t. 1'w = 1, m'w = R (shorting allowed), Sec. 20.6."""
-    # Stack both equality constraints into A w = b, with A = [1'; m'] and b = [1; R]
-    n = len(m)
-    A = np.vstack([np.ones(n), m])
+def solve_lagrange_condition(Q, m, sigma, held):
+    """Solve the Lagrange condition (Thm 20.3) when the active constraints are guessed to be: the risk cap,
+    and x_i = 0 for every stock not in `held`. Returns (x, lam, mu_1), or None if there is no valid solution."""
+    # Keep only the rows/columns of the stocks we are guessing to hold
+    Q_S, m_S, ones = Q[np.ix_(held, held)], m[held], np.ones(len(held))
 
-    # Solve the Lagrange condition Qw + A'lambda = 0, Aw = b as one linear system
-    K = np.block([[Q, A.T], [A, np.zeros((2, 2))]])
-    sol = np.linalg.solve(K, np.concatenate([np.zeros(n), [1.0, R]]))
-    return sol[:n], sol[n:]
+    # Compute the three numbers that describe the held stocks (all come from Q^-1)
+    a = np.linalg.solve(Q_S, m_S)
+    b = np.linalg.solve(Q_S, ones)
+    A, B, C = m_S @ a, ones @ a, ones @ b
 
+    # Check if the risk cap is achievable with these stocks (the min-variance mix of them has variance 1/C)
+    if sigma**2 * C <= 1 or A - B**2 / C <= 0:
+        return None
 
-def solve_on_support(Q, m, R, S, return_active):
-    """Solve the KKT equations assuming only the stocks in S are held (w_i = 0 elsewhere)."""
-    # Build the equality constraints on the support, adding m_S'w_S = R only if the return constraint is assumed to bind
-    k = len(S)
-    if return_active:
-        A, b = np.vstack([np.ones(k), m[S]]), [1.0, R]
-    else:
-        A, b = np.ones((1, k)), [1.0]
+    # Calculate how far to tilt from the min-variance mix toward higher returns so the variance lands exactly on sigma^2
+    t = np.sqrt((A - B**2 / C) / (C * (sigma**2 * C - 1)))
 
-    # Solve the Lagrange condition restricted to the support (same system as Method 1, but on a face of the simplex)
-    r = A.shape[0]
-    K = np.block([[Q[np.ix_(S, S)], A.T], [A, np.zeros((r, r))]])
-    sol = np.linalg.solve(K, np.concatenate([np.zeros(k), b]))
+    # Build x: the min-variance mix of the held stocks (b/C) plus the return tilt (a - (B/C) b), scaled so the risk cap is met
+    x = np.zeros(len(m))
+    x[held] = b / C + (a - (B / C) * b) / (t * C)
 
-    # Spread the support weights back into a full-length vector, and read off lambda and nu (nu = 0 if inactive)
-    w = np.zeros(len(m))
-    w[list(S)] = sol[:k]
-    lam = sol[k]
-    nu = -sol[k + 1] if return_active else 0.0
-    return w, lam, nu
+    # Recover the Lagrange multiplier lam (budget) and the KKT multiplier mu_1 (risk cap)
+    lam = B / C - t
+    mu_1 = t * C / 2
+    return x, lam, mu_1
 
 
-def kkt_active_set(Q, m, R, tol=1e-10):
-    """Method 2: find the KKT point of (P) by guessing which constraints are active.
-
-    For each guess (support S, return constraint active or not) the KKT conditions
-    become a linear system. The guess is right when the solution also satisfies the
-    sign conditions (w_S >= 0, nu >= 0, eta >= 0) and feasibility. Q is positive
-    definite, so (P) is strictly convex and the KKT point found is the unique global
-    minimizer (Thm 22.9)."""
+def find_kkt_point(Q, m, sigma, tol=1e-10):
+    """Find the point satisfying the KKT conditions by guessing the active set J(x) and checking the guess.
+    Returns (x, lam, mu, guesses), where mu = (mu_1, ..., mu_{n+1}) as a length n+1 array."""
     n = len(m)
 
-    # For each support size and each subset of stocks, try both cases for the return constraint
-    for k in range(1, n + 1):
-        for S in combinations(range(n), k):
-            for return_active in (False, True):
+    # If the single best stock is already within the risk cap, then putting all the money in it is optimal (risk cap inactive, mu_1 = 0)
+    best = np.argmax(m)
+    if Q[best, best] <= sigma**2:
+        x = np.zeros(n)
+        x[best] = 1.0
+        mu = np.concatenate([[0.0], m[best] - m])
+        return x, m[best], mu, 1
 
-                # Skip guesses whose KKT system has no unique solution (e.g., one stock with two equality constraints)
-                try:
-                    w, lam, nu = solve_on_support(Q, m, R, list(S), return_active)
-                except np.linalg.LinAlgError:
-                    continue
+    # Otherwise the risk cap is active, so for each set of stocks to hold (smallest sets first), solve the Lagrange condition for that guess
+    guesses = 0
+    for k in range(2, n + 1):
+        for held in combinations(range(n), k):
+            guesses += 1
+            result = solve_lagrange_condition(Q, m, sigma, list(held))
+            if result is None:
+                continue
+            x, lam, mu_1 = result
 
-                # Compute the multipliers of w >= 0 from stationarity: eta = Qw + lam*1 - nu*m
-                eta = Q @ w + lam - nu * m
+            # Compute the no-shorting multipliers mu_2, ..., mu_{n+1} from KKT condition 2
+            mu_rest = lam + 2 * mu_1 * (Q @ x) - m
+            mu = np.concatenate([[mu_1], mu_rest])
 
-                # Check primal feasibility (weights >= 0, target return met) and dual feasibility (nu >= 0, eta >= 0)
-                if (w.min() >= -tol and m @ w >= R - tol
-                        and nu >= -tol and eta.min() >= -tol):
-                    return w, lam, nu, eta
+            # Accept the guess if x is feasible (x >= 0) and KKT condition 1 holds (mu >= 0)
+            if x.min() >= -tol and mu.min() >= -tol:
+                return x, lam, mu, guesses
 
-    # If no guess satisfies KKT, then the target return is infeasible
-    raise ValueError("no KKT point found: target return R is not achievable")
+    # If no guess works, then the cap is below the lowest achievable risk
+    raise ValueError(f"No portfolio has volatility <= {sigma:.1%}")
 
 
-def kkt_residual(Q, m, R, w, tol_active=1e-9):
-    """Recover the multipliers of a candidate solution and report every KKT residual for (P).
+def check_kkt_conditions(Q, m, sigma, x, lam, mu):
+    """Measure how far x is from satisfying feasibility and each KKT condition of Thm 21.1 (all should be ~0)."""
+    # Evaluate the constraints h(x) and g(x) at x
+    h = x.sum() - 1
+    g = np.concatenate([[x @ Q @ x - sigma**2], -x])
 
-    Lagrangian: L = 1/2 w'Qw + lam(1'w - 1) + nu(R - m'w) - eta'w,  nu >= 0, eta >= 0."""
-    # Find the support (where eta_i must be 0) and whether the return constraint binds
-    grad = Q @ w
-    S = w > tol_active
-    ret_active = abs(m @ w - R) < 1e-7
+    # Evaluate the gradient of the Lagrangian, Df(x) + lam Dh(x) + mu' Dg(x)
+    grad = -m + lam + 2 * mu[0] * (Q @ x) - mu[1:]
 
-    # Solve stationarity on the support, grad_S + lam*1 - nu*m_S = 0, for lam/nu by least squares
-    cols = [np.ones(S.sum())] + ([-m[S]] if ret_active else [])
-    G = np.column_stack(cols)
-    x, *_ = np.linalg.lstsq(G, -grad[S], rcond=None)
-    lam = x[0]
-    nu = x[1] if ret_active else 0.0
-    eta = grad + lam - nu * m
-
-    # Collect the stationarity, primal feasibility, dual feasibility and complementary slackness residuals
-    return dict(
-        lam=lam, nu=nu, eta=eta,
-        stationarity_support=np.abs((grad + lam - nu * m)[S]).max(),
-        primal_budget=abs(w.sum() - 1), primal_return=max(R - m @ w, 0),
-        primal_nonneg=max(-w.min(), 0),
-        dual_nu=max(-nu, 0), dual_eta=max(-eta.min(), 0),
-        comp_slack=max(abs(nu * (R - m @ w)), np.abs(eta * w).max()),
-        eta_min_off_support=eta[~S].min() if (~S).any() else np.inf,
-    )
+    # Calculate each violation: feasibility, then KKT conditions 1, 2 and 3
+    return {
+        "feasibility: h(x) = 0": float(abs(h)),
+        "feasibility: g(x) <= 0": float(max(g.max(), 0)),
+        "KKT 1: mu >= 0": float(max(-mu.min(), 0)),
+        "KKT 2: gradient of Lagrangian = 0": float(np.abs(grad).max()),
+        "KKT 3: mu'g(x) = 0": float(np.abs(mu * g).max()),
+    }

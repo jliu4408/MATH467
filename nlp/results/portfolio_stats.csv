@@ -1,5 +1,3 @@
-,exp_return,volatility,sharpe
-Min-variance,0.120353,0.116039,1.037174
-Target-return,0.219094,0.140223,1.562474
-Max-Sharpe,0.228079,0.145695,1.565453
-Equal-weight,0.085913,0.134001,0.641135
+,exp_return,volatility
+Our portfolio,0.234612,0.150000
+Equal-weight,0.085913,0.134001

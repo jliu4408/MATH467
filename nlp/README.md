@@ -1,62 +1,58 @@
-# NLP part: minimum-variance (Markowitz) portfolio
+# NLP part: maximum return under a risk cap
 
-Nonlinear programming section of the MATH 467 portfolio project. Project assumptions: one fixed buy-and-hold decision, fractional shares, no fees, no borrowing/shorting. Textbook references are to Chong and Zak, *An Introduction to Optimization* (5th ed.).
+Nonlinear programming section of the MATH 467 portfolio project.
+Project assumptions: one buy-and-hold decision, fractional shares, no fees, no borrowing or shorting.
+Theorem numbers refer to Chong and Zak, *An Introduction to Optimization*, Chapters 20–22.
 
-## 1. The problem in plain language
+## 1. The problem
 
-We pick 10 stocks. Stocks move together, so the risk of a portfolio is not the sum of the stocks' risks. Instead of the linear "maximize return" model, we **minimize the portfolio's risk (variance) while demanding a minimum return**.
+In the textbook's form (minimize f subject to h(x) = 0 and g(x) <= 0):
 
 ```
-minimize    (1/2) w' Q w                (portfolio variance, a quadratic = nonlinear function)
-subject to  1' w = 1                    (all capital is invested)
-            m' w >= R                   (expected return at least the target)
-            w >= 0                      (no shorting, no borrowing)
+minimize    f(x) = -m'x                       (i.e. maximize the expected yearly return m'x)
+subject to  h(x) = 1'x - 1 = 0                (all money invested)
+            g_1(x) = x'Qx - sigma^2 <= 0      (risk cap, sigma = 15% yearly volatility)
+            g_{i+1}(x) = -x_i <= 0            (no shorting, i = 1, ..., 10)
 ```
 
 | Symbol | Meaning |
 |---|---|
-| `w` (10 numbers) | fraction of money in each stock (the decision variable) |
-| `Q` (10x10) | annualized covariance matrix of daily returns (diagonal = variances, off-diagonal = how stocks move together) |
-| `m` | annualized mean return of each stock |
-| `R` | target return (we use 21.9%/yr; the frontier uses all feasible R) |
-| `1` | vector of ones, so `1'w` = sum of weights |
+| `x` | fraction of money in each of the 10 stocks (what we solve for) |
+| `m` | each stock's average yearly return (e.g. VRSN 31.8%, ED 10.9%) |
+| `Q` | 10x10 covariance matrix: diagonal = each stock's variance, off-diagonal = how pairs move together |
+| `sigma` | risk cap on the portfolio's yearly volatility (15%) |
+| `lam` (λ) | Lagrange multiplier of h (budget) |
+| `mu` (μ) | KKT multipliers of g: `mu_1` for the risk cap, `mu_2 ... mu_11` for no shorting |
 
-**Why nonlinear:** `w'Qw` has products `w_i w_j`. Because of the off-diagonal terms (correlations), diversification lowers risk, which a linear model cannot capture.
+**Why it's nonlinear:** the risk `x'Qx` has products `x_i x_j`. Those cross terms capture diversification (stocks that don't move together cancel out some risk), which the LP model's linear risk measure can't see.
 
-## 2. Theory
+**Why it's convex:** `f` is linear, `Q` is positive semidefinite so `g_1` is convex (Prop. 22.1), and the other constraints are linear, so the feasible set is convex. So **any KKT point is a global minimizer** (Thm 22.9), and every local minimizer is global (Thm 22.6).
 
-* **Lagrange (Ch. 20, Thm 20.3; Sec. 20.6 for quadratic objective with linear equality constraints).** With equality constraints only, `Qw + A'lambda = 0, Aw = b` is one linear system. We use it as a baseline; it allows shorting and returns a negative weight (-11.3%), so inequality constraints matter.
-* **KKT (Ch. 21, Thm 21.1).** Lagrangian `L = 1/2 w'Qw + lam(1'w-1) + nu(R - m'w) - eta'w`. At a solution:
-  1. stationarity `Qw + lam*1 - nu*m - eta = 0`
-  2. feasibility `1'w=1, m'w>=R, w>=0`
-  3. dual feasibility `nu>=0, eta>=0`
-  4. complementary slackness `nu(R-m'w)=0, eta_i w_i=0`
-* **Convexity (Ch. 22).** `Q` is positive semidefinite (Prop. 22.1) so the objective is convex, and the constraints are linear, so the problem is convex. Then **a KKT point is a global minimizer** (Thm 22.9) and local = global (Thm 22.6). Our check of KKT therefore *proves* optimality, no second-order test needed.
-* Interpretation: `nu` is the **shadow price of return** = extra variance-units needed per extra unit of target return (here 0.081). `eta_i > 0` for a stock means its weight is held at 0 because the constraint binds.
-* Max-Sharpe (rf = 0) is `max m'w / sqrt(w'Qw)` over the same set; it is the point on the frontier with the best return/risk ratio (found by a 1-D search over `R`).
+## 2. KKT conditions (Thm 21.1)
 
-## 3. Algorithms (all in `solvers.py`)
+At a regular point (Def. 21.2), a minimizer `x` has multipliers `lam` and `mu` with:
 
-1. **Lagrange equality solve** (`lagrange_equality`): solve the 12x12 Lagrange linear system `Qw + A'lambda = 0, Aw = b`. No inequality handling, so it is only a baseline that shows shorting appears without `w >= 0`.
-2. **KKT active-set method** (`kkt_active_set`), the main method. The KKT conditions are hard only because we don't know *which* inequalities are active (which stocks get weight 0, and whether the return target binds). So we guess:
-   * Pick a support `S` (the stocks we hold) and whether `m'w = R` is active.
-   * With the guess fixed, set `w_i = 0` off `S` and the KKT conditions become **linear equations**: the same Lagrange system as method 1, restricted to `S` (`solve_on_support`).
-   * Compute `eta = Qw + lam*1 - nu*m` from stationarity, then **check the signs**: `w_S >= 0`, `m'w >= R`, `nu >= 0`, `eta >= 0`. If they all hold, the guess was right: we have a KKT point.
-   * Try supports from size 1 up to 10 (at most 2 x 1023 small linear solves, a fraction of a millisecond each).
-   * Because `Q` is positive definite, the problem is strictly convex, so the KKT point found is **the unique global minimizer** (Thm 22.9). No step sizes, no iterations, no tolerance tuning: the answer is exact up to rounding.
-3. **KKT checker** (`kkt_residual`): given any `w`, recovers `lam, nu, eta` and reports every KKT residual. Used to verify the answer.
+1. `mu >= 0`
+2. `Df(x) + lam Dh(x) + mu' Dg(x) = 0'`, which here is `-m + lam*1 + 2*mu_1*Qx - (mu_2, ..., mu_11) = 0`
+3. `mu' g(x) = 0`, i.e. `mu_1 (x'Qx - sigma^2) = 0` and `mu_{i+1} x_i = 0`
 
-Enumerating supports is only practical for a small number of stocks (2^n guesses); for hundreds of stocks one would use an iterative method instead (e.g. projected gradient, Ch. 23, outside the assigned chapters).
+plus feasibility (`h(x) = 0`, `g(x) <= 0`). `mu_1` is the price of risk: how much extra return one more unit of allowed variance would buy. `mu_{i+1} > 0` means stock i is held at zero because buying it would lower the return.
 
-**Runtime** (`benchmark_runtime.py` -> `results/runtime.json`, `figures/fig5_runtime_scaling.png`): on the 10-stock problem the KKT method checks 384 of the 2,046 possible guesses and takes ~5.8 ms (median of 20 runs), vs ~1.5 ms for cvxpy and ~0.5 ms for SLSQP. Worst case is O(2^n n^3); measured runtime grows ~1.9x per added stock (n = 4 to 16).
+## 3. Algorithm (`solvers.py`)
 
-**Reference solvers** (`refsolvers.py`, validation only): cvxpy with Clarabel and `scipy.optimize` SLSQP.
+The KKT conditions are only hard because we don't know the active set J(x) (which inequality constraints hold with equality, i.e. which stocks get zero weight). So we guess and check (`find_kkt_point`):
+
+1. **Risk cap inactive?** If the best stock alone is within the cap, put everything in it (`mu_1 = 0`). Done.
+2. **Otherwise, guess which stocks to hold** (smallest sets first). Set `x_i = 0` for the others and treat the risk cap as an equality. Lagrange's theorem (Thm 20.3) then has a closed-form answer (`solve_lagrange_condition`): start from the min-variance mix of the held stocks and tilt toward the higher-return ones until the variance reaches `sigma^2`.
+3. **Check the guess:** `x >= 0` (feasibility) and `mu >= 0` (KKT condition 1), with `mu_2, ..., mu_11` computed from KKT condition 2. If both pass, all KKT conditions hold, so by convexity this is the global minimizer. Stop.
+
+`check_kkt_conditions` measures feasibility and each KKT condition at the answer (all ~1e-17), and `run_all.py` also checks the answer against cvxpy.
 
 ## 4. Data (same as the MLP part)
 
-* Portfolio Optimization Book dataset `SP500_stocks_2015to2020` (daily prices, 1440 days, 2015-01-05 to 2020-09-22), `github.com/dppalomar/pob`. Cached as `data/SP500_stocks_2015to2020.csv` (downloaded and converted automatically the first time if missing).
-* Same selection rule as `MLP/mlp.py`: stocks with complete prices over the first 60% of days, 10 chosen with `np.random.default_rng(1)` (`ED, HUM, SLG, AES, VZ, IVZ, BMY, PNR, VRSN, CVX`).
-* Daily simple returns (`pct_change`). `Q` and `m` are estimated on the **first 80%** of days (2015-01-06 to 2019-08-01, = MLP train + validation) and annualized with 252 days; the **last 20%** (2019-08-02 to 2020-09-22) is the test set, as in the MLP part. Risk-free rate = 0 (Sharpe = return / volatility).
+* Portfolio Optimization Book dataset `SP500_stocks_2015to2020` (daily S&P 500 prices). Cached as `data/SP500_stocks_2015to2020.csv`, which is downloaded automatically if missing and isn't committed.
+* Same stock-selection rule as `MLP/mlp.py` with seed 1: ED, HUM, SLG, AES, VZ, IVZ, BMY, PNR, VRSN, CVX.
+* `m` and `Q` are estimated on the first 80% of days (2015-01-06 to 2019-08-01) and converted to yearly values with 252 days. The last 20% (2019-08-02 to 2020-09-22) is the test set.
 
 ## 5. How to run
 
@@ -64,48 +60,39 @@ Enumerating supports is only practical for a small number of stocks (2^n guesses
 cd nlp
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python run_all.py          # solves, validates, writes figures/ and results/ (~2 s)
-python benchmark_runtime.py  # timing + scaling study (~1 min)
-python build_docx.py       # rebuilds NLP_report_addon.docx from results/
+python run_all.py            # solve, check, frontier, backtest -> results/ and figures/  (~2 s)
+python benchmark_runtime.py  # runtime study -> results/runtime.json, figures/fig5  (~1 min)
+python build_docx.py         # rebuild NLP_report_addon.docx
 ```
-Change `STOCK_SEED`, `N_STOCKS`, `TARGET_FRACTION` at the top of `run_all.py` to try other stock selections / targets. Files: `data.py` (loading), `solvers.py` (hand-written methods), `refsolvers.py` (cvxpy/SLSQP), `run_all.py` (everything), `results/` (CSV + `results.json`).
 
-## 6. Results
+Change `SIGMA` at the top of `run_all.py` to try another risk cap. Note: `lp/lp.py` reads `results/asset_stats.csv`, so keep that file's name and columns.
 
-**Validation (target R = 21.9%).** Hand-written weights vs cvxpy: max difference 1.5e-12; vs SLSQP: 3.5e-8; max-Sharpe weights vs cvxpy: 1.4e-8. Weights sum to 1, all >= 0. KKT residuals: stationarity 1e-17, `nu = 0.081 >= 0`, all `eta_i >= 0`, complementary slackness 5e-18.
+## 6. Results (sigma = 15%)
 
-| Portfolio | Exp. return | Volatility | Sharpe | Weights |
-|---|---|---|---|---|
-| Min-variance | 12.0% | 11.6% | 1.04 | ED 36.5, VZ 18.5, VRSN 11.6, HUM 8.8, CVX 8.3, BMY 7.1, PNR 4.7, SLG 4.1, IVZ 0.5 |
-| **Target return (R=21.9%)** | **21.9%** | **14.0%** | **1.56** | VRSN 45.8, ED 31.2, HUM 15.3, VZ 7.6 |
-| Max-Sharpe | 22.8% | 14.6% | 1.57 | VRSN 49.7, ED 29.8, HUM 15.8, VZ 4.7 |
-| Equal-weight | 8.6% | 13.4% | 0.64 | 10% each |
+| Portfolio | Expected return | Volatility | Weights |
+|---|---|---|---|
+| **Ours** | **23.5%** | **15.0%** | VRSN 52.6%, ED 28.7%, HUM 16.1%, VZ 2.6% |
+| Equal-weight | 8.6% | 13.4% | 10% each |
+
+Our solution matches cvxpy to ~1e-6 (cvxpy's own accuracy), and all KKT conditions hold to ~1e-17. `mu_1 > 0`, so the risk cap is active.
+
+**Compared with the LP** (`lp/lp.py`): the LP's 20%-cap portfolio has a true volatility of 14.9% and returns 22.1%. At about the same true risk, our model gets 23.5%, because it accounts for how stocks move together.
 
 ![frontier](figures/fig1_efficient_frontier.png)
-Efficient frontier: the long-only frontier (blue) is below the one where shorting is allowed (dashed). The equal-weight portfolio is far inside the frontier (inefficient).
 
 ![weights](figures/fig2_optimal_weights.png)
 
 ![composition](figures/fig4_frontier_composition.png)
-As the target return rises, the optimizer moves from a diversified low-risk mix (ED, VZ) into the high-return stock VRSN until it holds only VRSN at the maximum return.
+As the cap loosens, the model shifts money from low-risk stocks (ED, VZ) into the highest-return stock (VRSN), until it holds only VRSN.
 
 ![backtest](figures/fig3_backtest.png)
 
-Out-of-sample (buy-and-hold on the test window, which includes the March 2020 crash):
+Test period (buy-and-hold, includes the March 2020 crash): ours +0.5% total with a -31.5% worst drop, equal-weight -1.8% with -40.4%.
 
-| Portfolio | Total return | Ann. vol | Sharpe | Max drawdown |
-|---|---|---|---|---|
-| Min-variance | -0.2% | 29.5% | 0.14 | -32.1% |
-| Target return | 0.9% | 32.0% | 0.18 | -30.6% |
-| Max-Sharpe | 0.7% | 32.6% | 0.18 | -31.1% |
-| Equal-weight | -1.8% | 33.7% | 0.12 | -40.4% |
-
-**Takeaways:** (1) the in-sample trade-off is mild: going from min-variance to a 21.9% target costs only 2.4 points of volatility; (2) out of sample the high forecast returns did not materialize (a known weakness: mean returns are very noisy, so the optimizer concentrates in a few stocks), but the optimized portfolios still beat equal weight in Sharpe and drawdown; (3) unlike the MLP, no tuning is needed and the solution is a certified global optimum.
+**Runtime:** about 2 ms per solve (182 of 1,013 possible guesses), about the same as cvxpy. Worst case is O(2^n n^3), so this method is for small portfolios only. See `figures/fig5_runtime_scaling.png`.
 
 ## 7. Caveats
 
-* Only 10 stocks from one random seed, so out-of-sample results are one draw; results differ for other seeds.
-* Expected returns are historical means (no forecasting); risk-free rate is 0; annualization uses 252 days.
-* Out-of-sample numbers are not comparable one-to-one with Jasmine's "average return" metric.
-* `temp/projected_gradient.py` is an earlier iterative solver kept for reference only (not used by `run_all.py`).
-* `NLP_report_addon.docx` mirrors the formatting of the MLP section of the group report (Times New Roman, plain headings).
+* One stock selection (seed 1), so test results are a single draw.
+* Expected returns are historical averages, which are noisy; that's why the model leans heavily on VRSN.
+* `temp/projected_gradient.py` is an old iterative solver for the earlier min-variance version, kept for reference only.

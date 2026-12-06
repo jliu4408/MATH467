@@ -2,8 +2,8 @@
 
     (P)  minimize (1/2) w'Qw  s.t.  1'w = 1,  m'w >= R,  w >= 0
 
-Removed from the main pipeline because the KKT active-set method in ../solvers.py
-already gives the exact answer and stays within the assigned Lagrange/KKT/convexity
+NOTE: this solves the EARLIER min-variance version of the model, not the current max-return model.
+Removed from the main pipeline because the KKT active-set method already gives the exact answer and stays within the assigned Lagrange/KKT/convexity
 material (projected gradient is Chong & Zak Ch. 23, outside chapters 20-22).
 
 Run from the nlp/ folder:  .venv/bin/python temp/projected_gradient.py
@@ -19,7 +19,6 @@ import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import data
-import solvers as S
 
 
 def project_simplex(v):
@@ -72,9 +71,14 @@ if __name__ == "__main__":
     ret = data.get_returns(10, 1)
     est = ret.iloc[:int(len(ret) * 0.80)]
     Q, m = est.cov().values * 252, est.mean().values * 252
-    R_mv = m @ S.kkt_active_set(Q, m, -1e3)[0]
+    import cvxpy as cp
+    def min_var(R):
+        x = cp.Variable(len(m))
+        cp.Problem(cp.Minimize(cp.quad_form(x, cp.psd_wrap(Q))), [cp.sum(x) == 1, m @ x >= R, x >= 0]).solve()
+        return x.value
+    R_mv = m @ min_var(-1e3)
     R = R_mv + 0.5 * (m.max() - R_mv)
-    w_star = S.kkt_active_set(Q, m, R)[0]
+    w_star = min_var(R)
     f_star = 0.5 * w_star @ Q @ w_star
 
     fig, axs = plt.subplots(1, 2, figsize=(9.6, 4.0))

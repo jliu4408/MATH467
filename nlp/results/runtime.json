@@ -1,90 +1,84 @@
 {
   "machine": {
     "cpu": "Apple M5 Pro",
-    "python": "3.9.6",
-    "numpy": "2.0.2"
+    "python": "3.9.6"
   },
   "repeats": 20,
-  "n": 10,
-  "target_R": 0.2190943521212902,
-  "median_ms": {
-    "Lagrange (equality only)": 0.010770500000034655,
-    "KKT active-set (hand-written)": 5.765187500000046,
-    "cvxpy / Clarabel": 1.547688000000047,
-    "scipy SLSQP": 0.484354500000006
-  },
-  "guesses_checked": 384,
-  "worst_case_guesses": 2046,
-  "support_size": 4,
-  "ms_per_guess": 0.013708000000001164,
+  "sigma": 0.15,
+  "ours_ms": 2.017645499999998,
+  "cvxpy_ms": 1.838583499999935,
+  "per_guess_ms": 0.011375000000035662,
+  "guesses_checked": 182,
+  "worst_case_guesses": 1013,
+  "stocks_held": 4,
   "regular_point": true,
   "n_active_constraints": 8,
   "min_eig_Q": 0.015148502714691805,
-  "pipeline_seconds": 1.878461584,
+  "pipeline_seconds": 1.479756,
   "scaling": [
     {
       "n": 4,
-      "guesses": 18,
-      "worst_case_guesses": 30,
-      "support": 2,
-      "kkt_ms": 0.2594165000000537,
-      "cvxpy_ms": 1.4732495000000512,
-      "max_diff_vs_cvxpy": 4.1212588897110436e-12
+      "guesses": 5,
+      "worst_case_guesses": 11,
+      "stocks_held": 2,
+      "ours_ms": 0.0604994999999775,
+      "cvxpy_ms": 1.709916500000075,
+      "max_diff_vs_cvxpy": 1.1736714822241368e-08
     },
     {
       "n": 6,
-      "guesses": 120,
-      "worst_case_guesses": 126,
-      "support": 5,
-      "kkt_ms": 1.8473125000000312,
-      "cvxpy_ms": 1.471833000000089,
-      "max_diff_vs_cvxpy": 2.3313632912212723e-09
+      "guesses": 40,
+      "worst_case_guesses": 57,
+      "stocks_held": 4,
+      "ours_ms": 0.48904150000006474,
+      "cvxpy_ms": 1.6795624999998982,
+      "max_diff_vs_cvxpy": 7.433385372512813e-07
     },
     {
       "n": 8,
-      "guesses": 472,
-      "worst_case_guesses": 510,
-      "support": 6,
-      "kkt_ms": 7.35927050000007,
-      "cvxpy_ms": 1.4860210000000595,
-      "max_diff_vs_cvxpy": 8.434798519363351e-11
+      "guesses": 80,
+      "worst_case_guesses": 247,
+      "stocks_held": 3,
+      "ours_ms": 1.0920204999997907,
+      "cvxpy_ms": 1.7107500000002052,
+      "max_diff_vs_cvxpy": 1.799652265976892e-05
     },
     {
       "n": 10,
-      "guesses": 384,
-      "worst_case_guesses": 2046,
-      "support": 4,
-      "kkt_ms": 5.847624999999912,
-      "cvxpy_ms": 1.4529789999999654,
-      "max_diff_vs_cvxpy": 1.4898915434713444e-12
+      "guesses": 52,
+      "worst_case_guesses": 1013,
+      "stocks_held": 3,
+      "ours_ms": 0.5741664999998619,
+      "cvxpy_ms": 1.7221455000000496,
+      "max_diff_vs_cvxpy": 4.710967480281436e-07
     },
     {
       "n": 12,
-      "guesses": 4314,
-      "worst_case_guesses": 8190,
-      "support": 6,
-      "kkt_ms": 67.38006249999984,
-      "cvxpy_ms": 1.5673750000000375,
-      "max_diff_vs_cvxpy": 2.6169647612123148e-11
+      "guesses": 551,
+      "worst_case_guesses": 4083,
+      "stocks_held": 4,
+      "ours_ms": 6.693062999999944,
+      "cvxpy_ms": 1.7657085000000183,
+      "max_diff_vs_cvxpy": 5.154140962637666e-07
     },
     {
       "n": 14,
-      "guesses": 27316,
-      "worst_case_guesses": 32766,
-      "support": 9,
-      "kkt_ms": 432.8562919999994,
-      "cvxpy_ms": 1.6007079999997842,
-      "max_diff_vs_cvxpy": 1.973091928123699e-09
+      "guesses": 1330,
+      "worst_case_guesses": 16369,
+      "stocks_held": 4,
+      "ours_ms": 18.332290999999667,
+      "cvxpy_ms": 1.8311249999998225,
+      "max_diff_vs_cvxpy": 3.4156851448752246e-05
     },
     {
       "n": 16,
-      "guesses": 30214,
-      "worst_case_guesses": 131070,
-      "support": 7,
-      "kkt_ms": 472.97208399999846,
-      "cvxpy_ms": 1.5615830000008657,
-      "max_diff_vs_cvxpy": 7.590100371099026e-12
+      "guesses": 1494,
+      "worst_case_guesses": 65519,
+      "stocks_held": 4,
+      "ours_ms": 20.123124999999575,
+      "cvxpy_ms": 1.891666000000125,
+      "max_diff_vs_cvxpy": 5.6490648689400125e-06
     }
   ],
-  "growth_factor_per_stock": 1.8901520174388036
+  "growth_per_stock": 1.6046281708897971
 }
