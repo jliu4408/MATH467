@@ -3,7 +3,7 @@
 # Name: Zeqin (Kevin) Wang
 # Email: kwang846@usc.edu
 
-"""Builds NLP_report_addon.docx from results/ (run run_all.py and benchmark_runtime.py first).
+"""Builds NLP_report_addon.docx from results/ (run run.py and benchmark_runtime.py first).
 Formatting follows the MLP section of the group report: Times New Roman, plain headings, '-' bullets, grid tables."""
 # Import modules for reading results and writing the Word document
 import json
@@ -17,7 +17,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt
 
-# Load the results produced by run_all.py and benchmark_runtime.py
+# Load the results produced by run.py and benchmark_runtime.py
 HERE = Path(__file__).parent
 res = json.load(open(HERE / "results" / "results.json"))
 rt = json.load(open(HERE / "results" / "runtime.json"))
@@ -112,21 +112,21 @@ def table(rows, widths):
 
 # ---------------------------------------------------------------- content
 # Write the title and the Method section: the model, its symbols, and why it is convex
-doc.add_paragraph("Nonlinear Programming Model – Maximum Return Under a Risk Cap", style="Title")
+doc.add_paragraph("Nonlinear Programming Model – Maximum Return Under a Volatility Threshold", style="Title")
 heading("Method")
 para("Stocks move together, so the risk of a portfolio is not the sum of the risks of its stocks. This model measures "
      "risk with the portfolio variance xᵀQx, where Q is the covariance matrix of the stock returns, so that it captures "
-     "how stocks move together. We maximize the expected return mᵀx while keeping the portfolio volatility below a cap σ, "
+     "how stocks move together. We maximize the expected return mᵀx while keeping the portfolio volatility below a threshold σ, "
      "with the capital constraints from the project assumptions (fully invested, no borrowing or shorting). In the "
      "form used by Chong and Zak (minimize f subject to h(x) = 0 and g(x) ≤ 0):")
 para("minimize  f(x) = −mᵀx", center=True, italic=True)
 para("subject to  h(x) = 1ᵀx − 1 = 0,   g₁(x) = xᵀQx − σ² ≤ 0,   gᵢ₊₁(x) = −xᵢ ≤ 0  (i = 1, …, n)", center=True, italic=True)
 para(f"Here x is the vector of portfolio weights for the n = 10 stocks, m is the vector of expected yearly returns, and "
-     f"σ = {pct(res['sigma'])} is the risk cap on yearly volatility. The constraint g₁ is quadratic, so the problem is "
+     f"σ = {pct(res['sigma'])} is the volatility threshold (the most yearly volatility allowed). The constraint g₁ is quadratic, so the problem is "
      "nonlinear. The objective f is linear and Q is positive semidefinite, so g₁ is convex (Proposition 22.1) and the "
      "feasible set is convex. Therefore this is a convex optimization problem, and by Theorem 22.9 any point satisfying "
      "the Karush-Kuhn-Tucker (KKT) conditions is a global minimizer of f, that is, the portfolio with the highest "
-     "expected return under the risk cap. With Lagrange multiplier λ for h and KKT multipliers μ = (μ₁, …, μₙ₊₁) for g, "
+     "expected return under the volatility threshold. With Lagrange multiplier λ for h and KKT multipliers μ = (μ₁, …, μₙ₊₁) for g, "
      "the KKT conditions (Theorem 21.1) are μ ≥ 0, Df(x) + λDh(x) + μᵀDg(x) = 0ᵀ and μᵀg(x) = 0, which here read")
 para("−m + λ1 + 2μ₁Qx − (μ₂, …, μₙ₊₁) = 0,    μ₁(xᵀQx − σ²) = 0,    μᵢ₊₁xᵢ = 0.", center=True, italic=True)
 
@@ -143,24 +143,23 @@ para("The same S&P 500 daily price data (2015–2020) from the Portfolio Optimiz
 heading("Algorithm")
 para("The KKT conditions are hard to solve directly only because we do not know the active set J(x) (Definition 21.1), "
      "that is, which stocks get zero weight. The algorithm guesses the active set and checks the guess:")
-bullet("If the highest-return stock alone is within the risk cap, holding only that stock is optimal (g₁ inactive, μ₁ = 0).")
-bullet("Otherwise the risk cap is active. For each set S of stocks to hold (smallest sets first), set xᵢ = 0 for the "
+bullet("If the highest-return stock alone is within the volatility threshold, holding only that stock is optimal (g₁ inactive, μ₁ = 0).")
+bullet("Otherwise the volatility threshold is active. For each set S of stocks to hold (smallest sets first), set xᵢ = 0 for the "
        "other stocks and solve the Lagrange condition (Theorem 20.3) with the two equality constraints h(x) = 0 and "
        "g₁(x) = 0. This has a closed-form solution: start from the minimum-variance mix of the stocks in S and tilt "
        "it toward the higher-return stocks until the variance reaches σ².")
 bullet("Compute μ₂, …, μₙ₊₁ from the KKT stationarity equation, and accept the guess if x ≥ 0 and μ ≥ 0 (μᵢ₊₁ ≥ 0 "
        "means adding stock i would not increase the return). Then all KKT conditions hold, so x is the global minimizer.")
-para(f"The solution was checked against the cvxpy solver; the weights agree to {res['max_diff_vs_cvxpy']:.0e}, and all "
-     f"KKT conditions hold to machine precision (largest violation {max(res['kkt'].values()):.0e}). The risk-cap "
-     f"multiplier is μ₁ = {res['multipliers']['mu'][0]:.3f} > 0, so the cap is active.")
+para(f"The solution was checked against the cvxpy solver; the weights agree to {res['max_diff_vs_cvxpy']:.0e}. The volatility-threshold "
+     f"multiplier is μ₁ = {res['multipliers']['mu'][0]:.3f} > 0, so the threshold is active.")
 
 # Write the Results section with the efficient frontier, the weights table, and the comparison with equal weighting
 heading("Results")
 held = weights["Our portfolio"][weights["Our portfolio"] > 1e-6].sort_values(ascending=False)
-para(f"With a {pct(res['sigma'])} risk cap, the optimal portfolio holds only {len(held)} of the 10 stocks: "
+para(f"With a {pct(res['sigma'])} volatility threshold, the optimal portfolio holds only {len(held)} of the 10 stocks: "
      + ", ".join(f"{t} {pct(x)}" for t, x in held.items()) + ". Figure 1 shows the efficient frontier, the highest "
      "expected return for each level of risk.")
-figure("fig1_efficient_frontier.png", 5.0, "Figure 1. Efficient frontier and the optimal portfolio under the risk cap")
+figure("fig1_efficient_frontier.png", 5.0, "Figure 1. Efficient frontier and the optimal portfolio under the volatility threshold")
 bt = res["backtest"]
 rows = [["Portfolio", "Expected return", "Volatility", "Test total return", "Test max drawdown"]]
 for name in ["Our portfolio", "Equal-weight"]:
@@ -193,7 +192,7 @@ para(f"Complexity: each stock is either held or not, so there are at most 2ⁿ g
 para(f"Runtime was measured with benchmark_runtime.py on an {rt['machine']['cpu']} (median of {rt['repeats']} runs). "
      f"Our solver takes {rt['ours_ms']:.2f} ms and cvxpy takes {rt['cvxpy_ms']:.2f} ms. The time agrees with the "
      f"operation count: {rt['guesses_checked']} guesses × {rt['per_guess_ms']:.4f} ms per guess ≈ "
-     f"{rt['guesses_checked'] * rt['per_guess_ms']:.1f} ms. The whole run_all.py program runs in "
+     f"{rt['guesses_checked'] * rt['per_guess_ms']:.1f} ms. The whole run.py program runs in "
      f"{rt['pipeline_seconds']:.1f} seconds.", indent=True)
 rows = [["Stocks", "Guesses checked", "Worst case", "Stocks held", "Our solver", "cvxpy"]]
 for s in rt["scaling"]:

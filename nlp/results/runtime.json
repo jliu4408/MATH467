@@ -5,24 +5,24 @@
   },
   "repeats": 20,
   "sigma": 0.15,
-  "ours_ms": 2.017645499999998,
-  "cvxpy_ms": 1.838583499999935,
-  "per_guess_ms": 0.011375000000035662,
+  "ours_ms": 2.061083500000005,
+  "cvxpy_ms": 1.8946249999999831,
+  "per_guess_ms": 0.011333999999973976,
   "guesses_checked": 182,
   "worst_case_guesses": 1013,
   "stocks_held": 4,
   "regular_point": true,
   "n_active_constraints": 8,
   "min_eig_Q": 0.015148502714691805,
-  "pipeline_seconds": 1.479756,
+  "pipeline_seconds": 1.349164584,
   "scaling": [
     {
       "n": 4,
       "guesses": 5,
       "worst_case_guesses": 11,
       "stocks_held": 2,
-      "ours_ms": 0.0604994999999775,
-      "cvxpy_ms": 1.709916500000075,
+      "ours_ms": 0.06799999999995698,
+      "cvxpy_ms": 1.7907709999998023,
       "max_diff_vs_cvxpy": 1.1736714822241368e-08
     },
     {
@@ -30,8 +30,8 @@
       "guesses": 40,
       "worst_case_guesses": 57,
       "stocks_held": 4,
-      "ours_ms": 0.48904150000006474,
-      "cvxpy_ms": 1.6795624999998982,
+      "ours_ms": 0.4896039999997548,
+      "cvxpy_ms": 1.7407295000000378,
       "max_diff_vs_cvxpy": 7.433385372512813e-07
     },
     {
@@ -39,8 +39,8 @@
       "guesses": 80,
       "worst_case_guesses": 247,
       "stocks_held": 3,
-      "ours_ms": 1.0920204999997907,
-      "cvxpy_ms": 1.7107500000002052,
+      "ours_ms": 1.1108539999999945,
+      "cvxpy_ms": 1.727541499999985,
       "max_diff_vs_cvxpy": 1.799652265976892e-05
     },
     {
@@ -48,8 +48,8 @@
       "guesses": 52,
       "worst_case_guesses": 1013,
       "stocks_held": 3,
-      "ours_ms": 0.5741664999998619,
-      "cvxpy_ms": 1.7221455000000496,
+      "ours_ms": 0.6212709999997568,
+      "cvxpy_ms": 1.8369579999999441,
       "max_diff_vs_cvxpy": 4.710967480281436e-07
     },
     {
@@ -57,8 +57,8 @@
       "guesses": 551,
       "worst_case_guesses": 4083,
       "stocks_held": 4,
-      "ours_ms": 6.693062999999944,
-      "cvxpy_ms": 1.7657085000000183,
+      "ours_ms": 6.999124999999884,
+      "cvxpy_ms": 1.8491875000001823,
       "max_diff_vs_cvxpy": 5.154140962637666e-07
     },
     {
@@ -66,8 +66,8 @@
       "guesses": 1330,
       "worst_case_guesses": 16369,
       "stocks_held": 4,
-      "ours_ms": 18.332290999999667,
-      "cvxpy_ms": 1.8311249999998225,
+      "ours_ms": 19.33054200000006,
+      "cvxpy_ms": 2.1861250000001498,
       "max_diff_vs_cvxpy": 3.4156851448752246e-05
     },
     {
@@ -75,10 +75,10 @@
       "guesses": 1494,
       "worst_case_guesses": 65519,
       "stocks_held": 4,
-      "ours_ms": 20.123124999999575,
-      "cvxpy_ms": 1.891666000000125,
+      "ours_ms": 20.840750000000074,
+      "cvxpy_ms": 2.060708000000133,
       "max_diff_vs_cvxpy": 5.6490648689400125e-06
     }
   ],
-  "growth_per_stock": 1.6046281708897971
+  "growth_per_stock": 1.6013610234061337
 }

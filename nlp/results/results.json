@@ -12,6 +12,8 @@
     "CVX"
   ],
   "sigma": 0.15,
+  "return": 0.23461163626907225,
+  "volatility": 0.14999999999999997,
   "train_period": [
     "2015-01-06",
     "2019-08-01"
@@ -20,9 +22,6 @@
     "2019-08-02",
     "2020-09-22"
   ],
-  "return": 0.23461163626907225,
-  "volatility": 0.14999999999999997,
-  "guesses_checked": 182,
   "multipliers": {
     "lam": 0.01355548496916581,
     "mu": [
@@ -39,24 +38,14 @@
       0.03808761077633653
     ]
   },
-  "kkt": {
-    "feasibility: h(x) = 0": 0.0,
-    "feasibility: g(x) <= 0": -0.0,
-    "KKT 1: mu >= 0": 5.551115123125783e-17,
-    "KKT 2: gradient of Lagrangian = 0": 1.3877787807814457e-17,
-    "KKT 3: mu'g(x) = 0": 3.40863373483581e-17
-  },
   "max_diff_vs_cvxpy": 8.290815455835876e-07,
-  "min_volatility": 0.11644564258831902,
   "backtest": {
     "Our portfolio": {
       "total_return": 0.004912600040641868,
-      "volatility": 0.3308482080712396,
       "max_drawdown": -0.31488751606860765
     },
     "Equal-weight": {
       "total_return": -0.018488584339392267,
-      "volatility": 0.33701713050721854,
       "max_drawdown": -0.40378308799418283
     }
   }

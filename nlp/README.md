@@ -1,4 +1,4 @@
-# NLP part: maximum return under a risk cap
+# NLP part: maximum return under a volatility threshold
 
 Nonlinear programming section of the MATH 467 portfolio project.
 Project assumptions: one buy-and-hold decision, fractional shares, no fees, no borrowing or shorting.
@@ -11,7 +11,7 @@ In the textbook's form (minimize f subject to h(x) = 0 and g(x) <= 0):
 ```
 minimize    f(x) = -m'x                       (i.e. maximize the expected yearly return m'x)
 subject to  h(x) = 1'x - 1 = 0                (all money invested)
-            g_1(x) = x'Qx - sigma^2 <= 0      (risk cap, sigma = 15% yearly volatility)
+            g_1(x) = x'Qx - sigma^2 <= 0      (volatility threshold, sigma = 15% yearly)
             g_{i+1}(x) = -x_i <= 0            (no shorting, i = 1, ..., 10)
 ```
 
@@ -20,9 +20,9 @@ subject to  h(x) = 1'x - 1 = 0                (all money invested)
 | `x` | fraction of money in each of the 10 stocks (what we solve for) |
 | `m` | each stock's average yearly return (e.g. VRSN 31.8%, ED 10.9%) |
 | `Q` | 10x10 covariance matrix: diagonal = each stock's variance, off-diagonal = how pairs move together |
-| `sigma` | risk cap on the portfolio's yearly volatility (15%) |
+| `sigma` | volatility threshold: the most yearly volatility allowed (15%) |
 | `lam` (λ) | Lagrange multiplier of h (budget) |
-| `mu` (μ) | KKT multipliers of g: `mu_1` for the risk cap, `mu_2 ... mu_11` for no shorting |
+| `mu` (μ) | KKT multipliers of g: `mu_1` for the volatility threshold, `mu_2 ... mu_11` for no shorting |
 
 **Why it's nonlinear:** the risk `x'Qx` has products `x_i x_j`. Those cross terms capture diversification (stocks that don't move together cancel out some risk), which the LP model's linear risk measure can't see.
 
@@ -38,15 +38,17 @@ At a regular point (Def. 21.2), a minimizer `x` has multipliers `lam` and `mu` w
 
 plus feasibility (`h(x) = 0`, `g(x) <= 0`). `mu_1` is the price of risk: how much extra return one more unit of allowed variance would buy. `mu_{i+1} > 0` means stock i is held at zero because buying it would lower the return.
 
-## 3. Algorithm (`solvers.py`)
+## 3. Algorithm (`non-linear.py`)
 
-The KKT conditions are only hard because we don't know the active set J(x) (which inequality constraints hold with equality, i.e. which stocks get zero weight). So we guess and check (`find_kkt_point`):
+The KKT conditions are only hard because we don't know the active set J(x) (which inequality constraints hold with equality, i.e. which stocks get zero weight). So we guess and check (`MaxReturnPortfolio.maximizer`):
 
-1. **Risk cap inactive?** If the best stock alone is within the cap, put everything in it (`mu_1 = 0`). Done.
-2. **Otherwise, guess which stocks to hold** (smallest sets first). Set `x_i = 0` for the others and treat the risk cap as an equality. Lagrange's theorem (Thm 20.3) then has a closed-form answer (`solve_lagrange_condition`): start from the min-variance mix of the held stocks and tilt toward the higher-return ones until the variance reaches `sigma^2`.
+1. **Volatility threshold inactive?** If the best stock alone is within the threshold, put everything in it (`mu_1 = 0`). Done.
+2. **Otherwise, guess which stocks to hold** (smallest sets first). Set `x_i = 0` for the others and treat the volatility threshold as an equality. Lagrange's theorem (Thm 20.3) then has a closed-form answer (`solve_condition`): start from the min-variance mix of the held stocks and tilt toward the higher-return ones until the variance reaches `sigma^2`.
 3. **Check the guess:** `x >= 0` (feasibility) and `mu >= 0` (KKT condition 1), with `mu_2, ..., mu_11` computed from KKT condition 2. If both pass, all KKT conditions hold, so by convexity this is the global minimizer. Stop.
 
-`check_kkt_conditions` measures feasibility and each KKT condition at the answer (all ~1e-17), and `run_all.py` also checks the answer against cvxpy.
+The program also checks the answer against cvxpy.
+
+**Files:** `non-linear.py` holds only the algorithm, as the class `MaxReturnPortfolio(cov, mean, max_vol)` (that is, Q, m and sigma) with methods `maximizer()` (the search above; returns the weights, volatility and return), `solve_condition(held)` (one case), `p_returns()` and `p_vol()`. `run.py` loads the data, calls the algorithm, checks it against cvxpy, traces the frontier, backtests, and saves `results/` and `figures/`. `data.py` loads the prices.
 
 ## 4. Data (same as the MLP part)
 
@@ -60,12 +62,12 @@ The KKT conditions are only hard because we don't know the active set J(x) (whic
 cd nlp
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python run_all.py            # solve, check, frontier, backtest -> results/ and figures/  (~2 s)
+python run.py                # solve, check, frontier, backtest -> results/ and figures/  (~1 s)
 python benchmark_runtime.py  # runtime study -> results/runtime.json, figures/fig5  (~1 min)
 python build_docx.py         # rebuild NLP_report_addon.docx
 ```
 
-Change `SIGMA` at the top of `run_all.py` to try another risk cap. Note: `lp/lp.py` reads `results/asset_stats.csv`, so keep that file's name and columns.
+Change `SIGMA` at the top of `run.py` to try another volatility threshold. Note: `lp/lp.py` reads `results/asset_stats.csv`, so keep that file's name and columns.
 
 ## 6. Results (sigma = 15%)
 
@@ -74,16 +76,13 @@ Change `SIGMA` at the top of `run_all.py` to try another risk cap. Note: `lp/lp.
 | **Ours** | **23.5%** | **15.0%** | VRSN 52.6%, ED 28.7%, HUM 16.1%, VZ 2.6% |
 | Equal-weight | 8.6% | 13.4% | 10% each |
 
-Our solution matches cvxpy to ~1e-6 (cvxpy's own accuracy), and all KKT conditions hold to ~1e-17. `mu_1 > 0`, so the risk cap is active.
+Our solution matches cvxpy to ~1e-6 (cvxpy's own accuracy). `mu_1 > 0`, so the volatility threshold is active.
 
 **Compared with the LP** (`lp/lp.py`): the LP's 20%-cap portfolio has a true volatility of 14.9% and returns 22.1%. At about the same true risk, our model gets 23.5%, because it accounts for how stocks move together.
 
 ![frontier](figures/fig1_efficient_frontier.png)
 
 ![weights](figures/fig2_optimal_weights.png)
-
-![composition](figures/fig4_frontier_composition.png)
-As the cap loosens, the model shifts money from low-risk stocks (ED, VZ) into the highest-return stock (VRSN), until it holds only VRSN.
 
 ![backtest](figures/fig3_backtest.png)
 
